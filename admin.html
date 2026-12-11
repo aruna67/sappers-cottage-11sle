@@ -29,7 +29,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="bg-white/95 p-1.5 rounded-xl shadow-md shrink-0 ring-1 ring-amber-400/50">
-                    <img src="/images/sappers-logo.jpg" alt="Sappers Cottage 11SLE Logo" class="h-8 w-auto object-contain rounded-md">
+                    <img src="./images/sappers-logo.jpg" alt="Sappers Cottage 11SLE Logo" class="h-8 w-auto object-contain rounded-md">
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-base sm:text-lg font-extrabold text-white truncate">
@@ -42,7 +42,7 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <a href="/" target="_blank" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all shadow-sm">
+                <a href="./index.html" target="_blank" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all shadow-sm">
                     <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                     <span>Public Calendar</span>
                 </a>
@@ -54,7 +54,7 @@
         </div>
     </header>
 
-    <!-- PIN Login Gate -->
+    <!-- Login Gate -->
     <section id="loginGate" class="flex-grow flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/60 p-6 sm:p-8">
             <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4 mx-auto">
@@ -62,7 +62,7 @@
             </div>
             <h2 class="text-xl font-extrabold text-slate-900 text-center">Admin Access</h2>
             <p class="text-xs text-slate-500 text-center mt-1">
-                Enter the admin PIN to mark dates as Booked or Available.
+                Sign in to mark dates as Booked or Available.
             </p>
 
             <form id="loginForm" onsubmit="handleLogin(event)" class="mt-6 space-y-4">
@@ -72,8 +72,24 @@
                         placeholder="Enter PIN (default: 11SLE)"
                         class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm font-medium">
                 </div>
+
+                <div id="tokenFieldWrap" class="hidden">
+                    <label for="tokenInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        GitHub Personal Access Token
+                        <span class="font-normal text-slate-400">(Saved only on this device)</span>
+                    </label>
+                    <input id="tokenInput" type="password"
+                        placeholder="github_pat_... or ghp_..."
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm font-medium">
+                    <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                        GitHub Settings → Developer settings → Fine-grained tokens → select
+                        <code class="bg-slate-100 px-1 rounded">sappers-cottage-11sle</code> with
+                        <strong>Contents: Read and write</strong>.
+                    </p>
+                </div>
+
                 <p id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all active:scale-[0.99] cursor-pointer">
+                <button type="submit" id="loginBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all active:scale-[0.99] cursor-pointer">
                     Unlock Admin Panel
                 </button>
             </form>
@@ -84,7 +100,7 @@
     <main id="adminDashboard" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 w-full flex-grow">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Interactive Admin Calendar (Left / Main) -->
+            <!-- Interactive Admin Calendar -->
             <div class="lg:col-span-8 bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border border-white/60 overflow-hidden">
                 <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
                     <div class="flex items-center gap-2">
@@ -117,7 +133,7 @@
                 </div>
             </div>
 
-            <!-- Right Sidebar: Range Mark & Booked List -->
+            <!-- Right Sidebar -->
             <div class="lg:col-span-4 space-y-5">
 
                 <!-- Quick Date Range Tool -->
@@ -183,16 +199,41 @@
         <span id="adminToastMsg">Saved</span>
     </div>
 
-    <script src="/js/calendar-core.js"></script>
+    <script src="./js/calendar-core.js"></script>
     <script>
         const { MONTH_NAMES, formatDateKey, getMonthMatrix, attachSwipeListener, expandDateRange } = window.CalendarCore;
 
+        const GITHUB_OWNER = 'aruna67';
+        const GITHUB_REPO = 'sappers-cottage-11sle';
+        const GITHUB_BRANCH = 'main';
+        const GITHUB_DATA_PATH = 'data/bookings.json';
+        const DEFAULT_PIN = '11SLE';
+
         const PIN_STORAGE_KEY = 'sappers_admin_pin';
+        const TOKEN_STORAGE_KEY = 'sappers_github_token';
+        const isLocalNode = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '3000';
+
         const realToday = new Date();
         let currentYear = realToday.getFullYear();
         let currentMonth = realToday.getMonth();
         let bookingsData = {};
+        let currentFileSha = '';
         let adminPin = sessionStorage.getItem(PIN_STORAGE_KEY) || '';
+        let githubToken = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+        let isSaving = false;
+
+        function encodeBase64Utf8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            bytes.forEach((b) => { binary += String.fromCharCode(b); });
+            return btoa(binary);
+        }
+
+        function decodeBase64Utf8(b64) {
+            const binary = atob(b64.replace(/\n/g, ''));
+            const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+            return new TextDecoder().decode(bytes);
+        }
 
         function showToast(message, isError = false) {
             const toast = document.getElementById('adminToast');
@@ -204,31 +245,94 @@
             clearTimeout(window._adminToastTimer);
             window._adminToastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
-            }, 2600);
+            }, 3000);
+        }
+
+        async function fetchGitHubBookings() {
+            const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_DATA_PATH}?ref=${GITHUB_BRANCH}&t=${Date.now()}`;
+            const res = await fetch(url, {
+                headers: {
+                    'Authorization': `Bearer ${githubToken}`,
+                    'Accept': 'application/vnd.github+json'
+                },
+                cache: 'no-store'
+            });
+            if (!res.ok) {
+                throw new Error(res.status === 401 ? 'Invalid GitHub token.' : 'Failed to load bookings from GitHub.');
+            }
+            const fileObj = await res.json();
+            currentFileSha = fileObj.sha;
+            const decoded = decodeBase64Utf8(fileObj.content);
+            return decoded.trim() ? JSON.parse(decoded) : {};
+        }
+
+        async function saveGitHubBookings(updatedBookings, summaryMsg) {
+            const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_DATA_PATH}`;
+            const contentB64 = encodeBase64Utf8(JSON.stringify(updatedBookings, null, 2) + '\n');
+            const res = await fetch(url, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${githubToken}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: summaryMsg,
+                    content: contentB64,
+                    sha: currentFileSha,
+                    branch: GITHUB_BRANCH
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.message || 'GitHub save failed.');
+            }
+            currentFileSha = data.content.sha;
+            return updatedBookings;
         }
 
         async function handleLogin(e) {
             e.preventDefault();
             const pin = document.getElementById('pinInput').value.trim();
+            const tokenVal = document.getElementById('tokenInput').value.trim();
             const errEl = document.getElementById('loginError');
             errEl.classList.add('hidden');
 
             try {
-                const res = await fetch('/api/admin/verify', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ pin })
-                });
-                if (!res.ok) {
-                    errEl.textContent = 'Incorrect PIN. Please try again.';
-                    errEl.classList.remove('hidden');
-                    return;
+                if (isLocalNode) {
+                    const res = await fetch('/api/admin/verify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ pin })
+                    });
+                    if (!res.ok) {
+                        errEl.textContent = 'Incorrect PIN. Please try again.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                    adminPin = pin;
+                    sessionStorage.setItem(PIN_STORAGE_KEY, pin);
+                } else {
+                    if (pin !== DEFAULT_PIN) {
+                        errEl.textContent = 'Incorrect PIN. Please try again.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                    const effectiveToken = tokenVal || githubToken;
+                    if (!effectiveToken) {
+                        errEl.textContent = 'Please enter your GitHub Personal Access Token.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+                    githubToken = effectiveToken;
+                    await fetchGitHubBookings();
+                    localStorage.setItem(TOKEN_STORAGE_KEY, githubToken);
+                    adminPin = pin;
+                    sessionStorage.setItem(PIN_STORAGE_KEY, pin);
                 }
-                adminPin = pin;
-                sessionStorage.setItem(PIN_STORAGE_KEY, pin);
                 await enterDashboard();
-            } catch {
-                errEl.textContent = 'Unable to connect to server.';
+            } catch (err) {
+                errEl.textContent = err.message || 'Unable to authenticate.';
                 errEl.classList.remove('hidden');
             }
         }
@@ -244,21 +348,31 @@
         }
 
         async function enterDashboard() {
-            const res = await fetch('/api/admin/bookings', {
-                headers: { 'x-admin-pin': adminPin }
-            });
-            if (!res.ok) {
-                logoutAdmin();
-                return;
-            }
-            bookingsData = await res.json();
-            document.getElementById('loginGate').classList.add('hidden');
-            document.getElementById('adminDashboard').classList.remove('hidden');
-            document.getElementById('logoutBtn').classList.remove('hidden');
-            document.getElementById('logoutBtn').classList.add('flex');
+            try {
+                if (isLocalNode) {
+                    const res = await fetch('/api/admin/bookings', {
+                        headers: { 'x-admin-pin': adminPin }
+                    });
+                    if (!res.ok) {
+                        logoutAdmin();
+                        return;
+                    }
+                    bookingsData = await res.json();
+                } else {
+                    bookingsData = await fetchGitHubBookings();
+                }
 
-            renderAdminCalendar();
-            renderBookedList();
+                document.getElementById('loginGate').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                document.getElementById('logoutBtn').classList.remove('hidden');
+                document.getElementById('logoutBtn').classList.add('flex');
+
+                renderAdminCalendar();
+                renderBookedList();
+            } catch (err) {
+                showToast(err.message || 'Failed to load bookings', true);
+                logoutAdmin();
+            }
         }
 
         function changeMonth(direction) {
@@ -280,25 +394,46 @@
         }
 
         async function updateDates(dates, booked, note = '') {
+            if (isSaving) return;
+            isSaving = true;
             try {
-                const res = await fetch('/api/admin/bookings', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-admin-pin': adminPin
-                    },
-                    body: JSON.stringify({ dates, booked, note })
-                });
-                if (res.status === 401) {
-                    logoutAdmin();
-                    return;
+                if (isLocalNode) {
+                    const res = await fetch('/api/admin/bookings', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-admin-pin': adminPin
+                        },
+                        body: JSON.stringify({ dates, booked, note })
+                    });
+                    if (res.status === 401) {
+                        logoutAdmin();
+                        return;
+                    }
+                    const data = await res.json();
+                    if (!res.ok) {
+                        showToast(data.error || 'Update failed', true);
+                        return;
+                    }
+                    bookingsData = data.bookings;
+                } else {
+                    // Refresh latest SHA before committing to avoid conflicts
+                    const latest = await fetchGitHubBookings();
+                    for (const dateKey of dates) {
+                        if (booked) {
+                            latest[dateKey] = {
+                                booked: true,
+                                status: 'Booked',
+                                ...(note ? { note } : {})
+                            };
+                        } else {
+                            delete latest[dateKey];
+                        }
+                    }
+                    const actionLabel = booked ? 'Mark booked' : 'Mark available';
+                    bookingsData = await saveGitHubBookings(latest, `${actionLabel}: ${dates.join(', ')}`);
                 }
-                const data = await res.json();
-                if (!res.ok) {
-                    showToast(data.error || 'Update failed', true);
-                    return;
-                }
-                bookingsData = data.bookings;
+
                 renderAdminCalendar();
                 renderBookedList();
                 showToast(
@@ -306,8 +441,10 @@
                         ? `Marked ${dates.length} day(s) as Booked (Live updated)`
                         : `Marked ${dates.length} day(s) as Available (Live updated)`
                 );
-            } catch {
-                showToast('Network error while updating', true);
+            } catch (err) {
+                showToast(err.message || 'Update failed', true);
+            } finally {
+                isSaving = false;
             }
         }
 
@@ -433,7 +570,14 @@
             document.getElementById('rangeStart').value = todayStr;
             document.getElementById('rangeEnd').value = todayStr;
 
-            if (adminPin) {
+            if (!isLocalNode) {
+                document.getElementById('tokenFieldWrap').classList.remove('hidden');
+                if (githubToken) {
+                    document.getElementById('tokenInput').value = githubToken;
+                }
+            }
+
+            if (adminPin && (isLocalNode || githubToken)) {
                 enterDashboard();
             }
         };
