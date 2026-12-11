@@ -12,5 +12,10 @@
     "booked": true,
     "status": "Booked",
     "note": "Capt madusanka"
+  },
+  "2026-12-16": {
+    "booked": true,
+    "status": "Booked",
+    "note": "Maj rajitha sir 4SLE"
   }
 }
