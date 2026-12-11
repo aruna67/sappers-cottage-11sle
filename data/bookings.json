@@ -8,5 +8,9 @@
     "booked": true,
     "status": "Booked",
     "note": "Maj rajitha sir 4SLE"
+  },
+  "2026-12-17": {
+    "booked": true,
+    "status": "Booked"
   }
 }
