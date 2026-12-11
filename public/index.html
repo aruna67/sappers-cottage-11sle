@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAPPERS COTTAGE 11SLE - Booking Availability Calendar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        #calendarGrid {
+            touch-action: pan-y pinch-zoom;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Animated Background Slideshow (Ken Burns + Crossfade) */
+        .bg-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1);
+            transition: opacity 1.8s ease-in-out;
+            will-change: opacity, transform;
+        }
+
+        .bg-slide.active {
+            opacity: 1;
+            animation: kenBurns 14s ease-out forwards;
+        }
+
+        @keyframes kenBurns {
+            0% {
+                transform: scale(1) translate3d(0, 0, 0);
+            }
+            100% {
+                transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-toast {
+            animation: fadeSlideUp 0.25s ease-out;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-slate-800 flex flex-col justify-between relative overflow-x-hidden bg-slate-950">
+
+    <!-- Animated Background Slideshow -->
+    <div id="bgSlideshow" class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div class="bg-slide active" style="background-image: url('/images/01-lake-sign.jpg');"></div>
+        <div class="bg-slide" style="background-image: url('/images/02-cottage-front.jpg');"></div>
+        <div class="bg-slide" style="background-image: url('/images/03-cottage-patio.jpg');"></div>
+        <div class="bg-slide" style="background-image: url('/images/04-bedroom-1.jpg');"></div>
+        <div class="bg-slide" style="background-image: url('/images/05-bedroom-2.jpg');"></div>
+        <!-- Gradient Overlay for crisp readability -->
+        <div class="absolute inset-0 bg-gradient-to-br from-slate-950/75 via-emerald-950/55 to-slate-950/80"></div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="relative z-20 bg-slate-950/45 backdrop-blur-xl border-b border-white/15 sticky top-0 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+            <div class="flex items-center space-x-3.5 min-w-0">
+                <div class="bg-white/95 p-1.5 rounded-xl shadow-lg shadow-emerald-950/40 shrink-0 ring-1 ring-amber-400/50">
+                    <img src="/images/sappers-logo.jpg" alt="Sappers Cottage 11SLE Logo" class="h-8 sm:h-10 w-auto object-contain rounded-md">
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">
+                        SAPPERS COTTAGE 11SLE
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-100/80 font-medium truncate">
+                        Holiday Bungalow • Read-Only Booking Availability Calendar
+                    </p>
+                </div>
+            </div>
+
+            <!-- Contact, Live Sync Status & Admin -->
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="tel:0764488387" title="Call for Bookings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all shadow-md">
+                    <i class="fa-solid fa-phone text-[11px]"></i>
+                    <span>0764488387</span>
+                </a>
+                <div id="liveBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-200 backdrop-blur-md">
+                    <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="liveText" class="hidden sm:inline">Live Sync</span>
+                </div>
+                <a href="/admin" title="Admin Panel" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white/90 transition-all backdrop-blur-md">
+                    <i class="fa-solid fa-sliders text-[11px]"></i>
+                    <span class="hidden sm:inline">Admin</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Section -->
+    <main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 w-full flex-grow flex flex-col justify-center">
+
+        <!-- Glassmorphic Calendar Card -->
+        <div class="bg-white/90 backdrop-blur-2xl rounded-2xl sm:rounded-3xl shadow-2xl border border-white/60 overflow-hidden">
+
+            <!-- Calendar Navigation & Header Controls -->
+            <div class="p-4 sm:p-6 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+                <!-- Desktop Navigation Buttons -->
+                <div class="hidden sm:flex items-center space-x-2">
+                    <button onclick="changeMonth(-1)" title="Previous Month" class="w-9 h-9 flex items-center justify-center border border-slate-300 bg-white rounded-xl text-slate-600 hover:bg-slate-50 hover:shadow-sm transition-all active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button onclick="changeMonth(1)" title="Next Month" class="w-9 h-9 flex items-center justify-center border border-slate-300 bg-white rounded-xl text-slate-600 hover:bg-slate-50 hover:shadow-sm transition-all active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                    <button onclick="goToToday()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-700 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-sm font-semibold transition-all shadow-xs active:scale-95 cursor-pointer">
+                        Today
+                    </button>
+                </div>
+
+                <!-- Month & Year Heading + Mobile Navigation Controls -->
+                <div class="w-full sm:w-auto flex items-center justify-between sm:justify-center">
+                    <button onclick="changeMonth(-1)" title="Previous Month" class="sm:hidden w-8 h-8 flex items-center justify-center border border-slate-200 bg-white rounded-lg text-slate-600 shadow-xs active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+
+                    <div class="text-center">
+                        <h2 id="currentMonthYear" class="text-lg sm:text-2xl font-extrabold text-slate-800 tracking-tight"></h2>
+                        <p id="monthSummary" class="text-[11px] sm:text-xs font-medium text-slate-500 mt-0.5"></p>
+                    </div>
+
+                    <div class="sm:hidden flex items-center space-x-1.5">
+                        <button onclick="goToToday()" class="px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg active:scale-95 cursor-pointer">
+                            Today
+                        </button>
+                        <button onclick="changeMonth(1)" title="Next Month" class="w-8 h-8 flex items-center justify-center border border-slate-200 bg-white rounded-lg text-slate-600 shadow-xs active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Legend Indicator -->
+                <div class="flex items-center justify-center sm:justify-end space-x-3.5 text-xs font-semibold text-slate-600 w-full sm:w-auto">
+                    <span class="flex items-center space-x-1.5">
+                        <span class="w-3 h-3 rounded-full bg-teal-400 border border-teal-600 inline-block"></span>
+                        <span>Today</span>
+                    </span>
+                    <span class="flex items-center space-x-1.5">
+                        <span class="w-3 h-3 rounded-md bg-rose-500 inline-block"></span>
+                        <span>Booked</span>
+                    </span>
+                    <span class="flex items-center space-x-1.5">
+                        <span class="w-3 h-3 rounded-md bg-white border border-slate-300 inline-block"></span>
+                        <span>Available</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Calendar Grid Structure -->
+            <div class="p-2.5 sm:p-6">
+                <!-- Days of Week Header -->
+                <div class="grid grid-cols-7 mb-2 text-center text-[10px] sm:text-xs font-bold tracking-wider text-slate-500">
+                    <div><span class="sm:hidden">Mon</span><span class="hidden sm:inline">MON</span></div>
+                    <div><span class="sm:hidden">Tue</span><span class="hidden sm:inline">TUE</span></div>
+                    <div><span class="sm:hidden">Wed</span><span class="hidden sm:inline">WED</span></div>
+                    <div><span class="sm:hidden">Thu</span><span class="hidden sm:inline">THU</span></div>
+                    <div><span class="sm:hidden">Fri</span><span class="hidden sm:inline">FRI</span></div>
+                    <div><span class="sm:hidden">Sat</span><span class="hidden sm:inline">SAT</span></div>
+                    <div><span class="sm:hidden">Sun</span><span class="hidden sm:inline">SUN</span></div>
+                </div>
+
+                <!-- Read-Only Calendar Days Dynamic Container -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2 bg-slate-200/70 p-1.5 sm:p-2 rounded-2xl border border-slate-200/80">
+                    <!-- Populated dynamically via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Booking Contact Footer -->
+            <div class="px-4 sm:px-6 py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs">
+                <div class="flex items-center gap-2 text-slate-600 font-medium">
+                    <i class="fa-solid fa-circle-info text-emerald-600"></i>
+                    <span>For reservations &amp; inquiries, contact Sappers Cottage 11SLE</span>
+                </div>
+                <a href="tel:0764488387" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition-all active:scale-95">
+                    <i class="fa-solid fa-phone-volume text-xs"></i>
+                    <span>Call: 0764488387</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Subtle Background Photo Caption & Switcher -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-white/80">
+            <div class="flex items-center gap-2 bg-slate-950/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15">
+                <i class="fa-regular fa-images text-emerald-300"></i>
+                <span id="slideCaption" class="font-medium">Lakeside Lawn &amp; Sign • Sappers Cottage 11SLE</span>
+            </div>
+            <div id="slideDots" class="flex items-center gap-1.5 bg-slate-950/45 backdrop-blur-md px-3 py-2 rounded-full border border-white/15">
+                <!-- Dots populated via JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Live Update Toast -->
+    <div id="liveToast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-xl shadow-xl border border-emerald-500/40 text-xs font-semibold flex items-center gap-2 backdrop-blur-md animate-toast">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Availability updated live</span>
+    </div>
+
+    <script src="/js/calendar-core.js"></script>
+    <script>
+        const { MONTH_NAMES, formatDateKey, getMonthMatrix, attachSwipeListener } = window.CalendarCore;
+
+        const realToday = new Date();
+        let currentYear = realToday.getFullYear();
+        let currentMonth = realToday.getMonth();
+        let bookingsData = {};
+        let hasLoadedInitial = false;
+
+        // Background Slideshow Configuration
+        const SLIDE_CAPTIONS = [
+            'Lakeside Lawn & Sign • Sappers Cottage 11SLE',
+            'Cottage Front View • Sappers Cottage 11SLE',
+            'Veranda & Outdoor Seating • Sappers Cottage 11SLE',
+            'Air-Conditioned Bedroom • Sappers Cottage 11SLE',
+            'Guest Bedroom • Sappers Cottage 11SLE'
+        ];
+        let currentSlide = 0;
+        let slideTimer = null;
+
+        function initSlideshow() {
+            const slides = document.querySelectorAll('#bgSlideshow .bg-slide');
+            const dotsContainer = document.getElementById('slideDots');
+            const captionEl = document.getElementById('slideCaption');
+
+            dotsContainer.innerHTML = SLIDE_CAPTIONS.map((_, idx) => `
+                <button onclick="goToSlide(${idx})" aria-label="View photo ${idx + 1}"
+                    class="slide-dot w-2 h-2 rounded-full transition-all cursor-pointer ${idx === 0 ? 'bg-emerald-400 w-5' : 'bg-white/40 hover:bg-white/70'}"></button>
+            `).join('');
+
+            window.goToSlide = function (index) {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = index % slides.length;
+                // Restart Ken Burns animation cleanly
+                const nextSlide = slides[currentSlide];
+                nextSlide.style.animation = 'none';
+                void nextSlide.offsetWidth;
+                nextSlide.style.animation = '';
+                nextSlide.classList.add('active');
+
+                captionEl.textContent = SLIDE_CAPTIONS[currentSlide];
+                document.querySelectorAll('.slide-dot').forEach((dot, idx) => {
+                    dot.className = `slide-dot h-2 rounded-full transition-all cursor-pointer ${
+                        idx === currentSlide ? 'bg-emerald-400 w-5' : 'bg-white/40 hover:bg-white/70 w-2'
+                    }`;
+                });
+
+                clearInterval(slideTimer);
+                slideTimer = setInterval(() => window.goToSlide((currentSlide + 1) % slides.length), 6500);
+            };
+
+            slideTimer = setInterval(() => window.goToSlide((currentSlide + 1) % slides.length), 6500);
+        }
+
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar(currentYear, currentMonth);
+        }
+
+        function goToToday() {
+            currentYear = realToday.getFullYear();
+            currentMonth = realToday.getMonth();
+            renderCalendar(currentYear, currentMonth);
+        }
+
+        function renderCalendar(year, month) {
+            const grid = document.getElementById('calendarGrid');
+            document.getElementById('currentMonthYear').innerText = `${MONTH_NAMES[month]} ${year}`;
+
+            const { firstDayIndex, totalDays, prevMonthDays, remainingCells } = getMonthMatrix(year, month);
+            let cellsHtml = '';
+            let bookedCount = 0;
+
+            for (let i = firstDayIndex - 1; i >= 0; i--) {
+                const dayNum = prevMonthDays - i;
+                cellsHtml += `
+                    <div class="bg-white/50 p-1.5 sm:p-2.5 min-h-[52px] sm:min-h-[104px] text-slate-400 text-xs sm:text-sm rounded-lg sm:rounded-xl opacity-55 flex flex-col justify-start select-none">
+                        <span class="font-medium leading-none">${dayNum}</span>
+                    </div>
+                `;
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateKey = formatDateKey(year, month, day);
+                const isToday = (year === realToday.getFullYear() && month === realToday.getMonth() && day === realToday.getDate());
+                const isBooked = Boolean(bookingsData[dateKey] && bookingsData[dateKey].booked);
+                if (isBooked) bookedCount++;
+
+                let cellBg = isBooked
+                    ? 'bg-rose-50/90 sm:bg-white border-rose-200 sm:border-slate-200/80'
+                    : 'bg-white border-slate-200/80';
+                let textStyle = 'text-slate-800 font-semibold';
+
+                if (isToday) {
+                    cellBg = 'bg-teal-100/95 sm:bg-teal-200/85 ring-2 ring-teal-500 border-teal-400';
+                    textStyle = 'text-teal-950 font-extrabold';
+                }
+
+                const badgeHtml = isBooked
+                    ? `<div class="mt-1 sm:mt-2 bg-rose-500 text-white text-[10px] sm:text-xs text-center py-0.5 sm:py-1 px-1 sm:px-2 rounded-md font-semibold shadow-xs flex items-center justify-center gap-1">
+                           <i class="fa-solid fa-lock text-[9px] sm:text-[10px]"></i>
+                           <span class="hidden sm:inline">Booked</span>
+                       </div>`
+                    : `<div class="hidden sm:flex mt-2 items-center justify-center gap-1 text-[11px] font-medium text-emerald-600/90 bg-emerald-50/80 py-0.5 px-1.5 rounded-md border border-emerald-100">
+                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                           <span>Available</span>
+                       </div>`;
+
+                cellsHtml += `
+                    <div class="${cellBg} p-1.5 sm:p-2.5 min-h-[52px] sm:min-h-[104px] rounded-lg sm:rounded-xl flex flex-col justify-between shadow-xs border transition-colors select-none">
+                        <div class="flex justify-between items-center leading-none">
+                            <span class="${textStyle} text-xs sm:text-sm">${day}</span>
+                            ${isToday ? `
+                                <span class="hidden sm:inline-block text-[10px] font-bold bg-teal-700 text-white px-2 py-0.5 rounded-full">Today</span>
+                                <span class="sm:hidden w-2 h-2 rounded-full bg-teal-700 inline-block" title="Today"></span>
+                            ` : ''}
+                        </div>
+                        <div>${badgeHtml}</div>
+                    </div>
+                `;
+            }
+
+            for (let day = 1; day <= remainingCells; day++) {
+                cellsHtml += `
+                    <div class="bg-white/50 p-1.5 sm:p-2.5 min-h-[52px] sm:min-h-[104px] text-slate-400 text-xs sm:text-sm rounded-lg sm:rounded-xl opacity-55 flex flex-col justify-start select-none">
+                        <span class="font-medium leading-none">${day}</span>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = cellsHtml;
+            const availableCount = totalDays - bookedCount;
+            document.getElementById('monthSummary').textContent =
+                `${availableCount} Available • ${bookedCount} Booked`;
+        }
+
+        function showLiveToast() {
+            const toast = document.getElementById('liveToast');
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        function setLiveStatus(connected) {
+            const dot = document.getElementById('liveDot');
+            const text = document.getElementById('liveText');
+            const badge = document.getElementById('liveBadge');
+            if (connected) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                text.textContent = 'Live Sync';
+                badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-200 backdrop-blur-md';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = 'Reconnecting...';
+                badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-amber-400/30 text-xs font-semibold text-amber-200 backdrop-blur-md';
+            }
+        }
+
+        function initLiveEvents() {
+            const evtSource = new EventSource('/api/events');
+
+            evtSource.addEventListener('open', () => {
+                setLiveStatus(true);
+            });
+
+            evtSource.addEventListener('bookings', (event) => {
+                try {
+                    const updated = JSON.parse(event.data);
+                    bookingsData = updated || {};
+                    renderCalendar(currentYear, currentMonth);
+                    if (hasLoadedInitial) {
+                        showLiveToast();
+                    }
+                    hasLoadedInitial = true;
+                } catch (err) {
+                    console.error('Failed to parse live bookings update:', err);
+                }
+            });
+
+            evtSource.addEventListener('error', () => {
+                setLiveStatus(false);
+            });
+        }
+
+        window.onload = async function () {
+            initSlideshow();
+            attachSwipeListener(
+                document.getElementById('calendarGrid'),
+                () => changeMonth(-1),
+                () => changeMonth(1)
+            );
+
+            try {
+                const res = await fetch('/api/bookings');
+                if (res.ok) {
+                    bookingsData = await res.json();
+                }
+            } catch (err) {
+                console.error('Initial bookings fetch failed:', err);
+            }
+            renderCalendar(currentYear, currentMonth);
+            initLiveEvents();
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: sappers-cottage-11sle
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: ADMIN_PIN
+        value: 11SLE

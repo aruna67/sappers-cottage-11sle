@@ -1,0 +1,34 @@
+{
+  "2026-12-12": {
+    "booked": true,
+    "status": "Booked"
+  },
+  "2026-12-14": {
+    "booked": true,
+    "status": "Booked"
+  },
+  "2026-12-15": {
+    "booked": true,
+    "status": "Booked"
+  },
+  "2026-12-16": {
+    "booked": true,
+    "status": "Booked"
+  },
+  "2026-12-17": {
+    "booked": true,
+    "status": "Booked"
+  },
+  "2026-12-18": {
+    "booked": true,
+    "status": "Booked"
+  },
+  "2026-12-19": {
+    "booked": true,
+    "status": "Booked"
+  },
+  "2026-12-13": {
+    "booked": true,
+    "status": "Booked"
+  }
+}

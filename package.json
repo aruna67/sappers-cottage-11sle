@@ -1,0 +1,9 @@
+{
+  "name": "sappers-cottage-11sle-booking",
+  "version": "1.0.0",
+  "description": "Sappers Cottage 11SLE read-only booking availability calendar with live-updating admin panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
