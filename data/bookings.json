@@ -21,10 +21,5 @@
   "2026-12-19": {
     "booked": true,
     "status": "Booked"
-  },
-  "2026-12-13": {
-    "booked": true,
-    "status": "Booked",
-    "note": "Capt Madusanka"
   }
 }
