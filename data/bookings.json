@@ -26,5 +26,15 @@
   "2026-12-15": {
     "booked": true,
     "status": "Booked"
+  },
+  "2026-12-22": {
+    "booked": true,
+    "status": "Booked",
+    "note": "Maj KVSSV Bandara - 6 CLI"
+  },
+  "2026-12-23": {
+    "booked": true,
+    "status": "Booked",
+    "note": "Maj KVSSV Bandara - 6 CLI"
   }
 }
