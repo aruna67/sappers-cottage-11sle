@@ -27,6 +27,12 @@
   },
   "2026-12-16": {
     "booked": true,
-    "status": "Booked"
+    "status": "Booked",
+    "note": "Maj de Silva 4SLE"
+  },
+  "2026-12-17": {
+    "booked": true,
+    "status": "Booked",
+    "note": "Maj de Silva 4SLE"
   }
 }
