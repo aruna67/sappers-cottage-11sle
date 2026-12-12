@@ -31,6 +31,7 @@
   },
   "2026-12-13": {
     "booked": true,
-    "status": "Booked"
+    "status": "Booked",
+    "note": "Lt col jalal"
   }
 }
