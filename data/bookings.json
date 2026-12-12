@@ -36,5 +36,10 @@
     "booked": true,
     "status": "Booked",
     "note": "Maj KVSSV Bandara - 6 CLI"
+  },
+  "2026-12-25": {
+    "booked": true,
+    "status": "Booked",
+    "note": "RQ - SLSME (Pencil Note )"
   }
 }
