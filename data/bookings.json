@@ -22,5 +22,9 @@
     "booked": true,
     "status": "Booked",
     "note": "Maj bandara CGSC"
+  },
+  "2026-12-15": {
+    "booked": true,
+    "status": "Booked"
   }
 }
