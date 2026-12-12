@@ -8,11 +8,6 @@
     "booked": true,
     "status": "Booked"
   },
-  "2026-12-13": {
-    "booked": true,
-    "status": "Booked",
-    "note": "Lt col jalal"
-  },
   "2026-12-16": {
     "booked": true,
     "status": "Booked",
