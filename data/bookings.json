@@ -35,6 +35,7 @@
   },
   "2026-12-25": {
     "booked": true,
-    "status": "Booked"
+    "status": "Booked",
+    "note": "Wo 2 Pradeep kumara - RQ SLSME"
   }
 }
